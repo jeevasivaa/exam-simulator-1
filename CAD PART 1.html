@@ -1,0 +1,2493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CAD Dumbs!! PART 1 — Practice Quiz</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f0f2f5;min-height:100vh}
+/* ── TABS ── */
+.tabs{display:flex;background:#1a73e8;padding:0 20px}
+.tab{padding:14px 24px;color:rgba(255,255,255,.7);cursor:pointer;font-size:15px;border-bottom:3px solid transparent;transition:all .2s}
+.tab.active{color:#fff;border-bottom-color:#fff;font-weight:bold}
+/* ── PAGES ── */
+.page{display:none;max-width:920px;margin:0 auto;padding:20px}
+.page.active{display:block}
+/* ── PRACTICE TEST SETUP ── */
+.setup-card{background:#fff;border-radius:12px;padding:30px;margin-bottom:20px;box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.setup-card h2{color:#1a73e8;margin-bottom:20px;font-size:20px}
+.setup-row{display:flex;align-items:center;gap:16px;margin-bottom:18px;flex-wrap:wrap}
+.setup-row label{font-size:15px;font-weight:bold;min-width:160px;color:#333}
+.setup-row input[type=number]{width:90px;padding:8px 12px;border:1.5px solid #ccc;border-radius:7px;font-size:15px}
+.setup-row input[type=range]{width:200px}
+.setup-row span{font-size:15px;color:#555}
+.preset-btns{display:flex;gap:10px;flex-wrap:wrap}
+.preset-btn{background:#e8f0fe;color:#1a73e8;border:1.5px solid #1a73e8;border-radius:7px;padding:7px 16px;cursor:pointer;font-size:14px;transition:all .2s}
+.preset-btn:hover,.preset-btn.sel{background:#1a73e8;color:#fff}
+.start-btn{background:#1a73e8;color:#fff;border:none;border-radius:8px;padding:13px 36px;font-size:16px;cursor:pointer;font-weight:bold;margin-top:10px;transition:background .2s}
+.start-btn:hover{background:#1558b0}
+/* ── TEST IN PROGRESS ── */
+.test-header{background:#fff;border-radius:12px;padding:16px 20px;margin-bottom:16px;box-shadow:0 1px 4px rgba(0,0,0,.1);display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.test-header .test-meta{font-size:14px;color:#555}
+.test-header .test-meta b{color:#333}
+.timer-box{background:#fce8e6;border-radius:8px;padding:6px 14px;font-size:15px;font-weight:bold;color:#c62828;margin-left:auto}
+.timer-box.ok{background:#e6f4ea;color:#2e7d32}
+.timer-box.warn{background:#fff8e1;color:#f57f17}
+.progress-wrap{background:#e0e0e0;border-radius:10px;height:9px;margin-bottom:16px}
+.progress-bar{background:linear-gradient(90deg,#1a73e8,#34a853);border-radius:10px;height:9px;transition:width .4s}
+.q-nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px;background:#fff;border-radius:12px;padding:14px;box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.q-dot{width:32px;height:32px;border-radius:50%;border:2px solid #ccc;background:#fff;font-size:12px;font-weight:bold;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.q-dot.answered{background:#1a73e8;border-color:#1a73e8;color:#fff}
+.q-dot.correct-dot{background:#34a853;border-color:#34a853;color:#fff}
+.q-dot.wrong-dot{background:#ea4335;border-color:#ea4335;color:#fff}
+.q-dot.current{box-shadow:0 0 0 3px #fbbc04;border-color:#fbbc04}
+.test-q-card{background:#fff;border-radius:12px;padding:24px;margin-bottom:14px;box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.q-label{font-size:12px;color:#888;margin-bottom:8px;letter-spacing:.3px}
+.q-text{font-size:15px;font-weight:bold;color:#222;margin-bottom:16px;line-height:1.6}
+.opt{display:flex;align-items:flex-start;gap:12px;padding:10px 14px;margin:6px 0;border-radius:8px;cursor:pointer;border:1.5px solid #e0e0e0;transition:all .2s;font-size:14px}
+.opt:hover:not(.locked){background:#f5f9ff;border-color:#1a73e8}
+.opt.chosen{background:#e8f0fe;border-color:#1a73e8}
+.opt.correct{background:#e6f4ea;border-color:#34a853}
+.opt.wrong{background:#fce8e6;border-color:#ea4335}
+.opt.show-ans{background:#e6f4ea;border-color:#34a853}
+.opt input{margin-top:2px;flex-shrink:0}
+.test-actions{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.btn{border-radius:8px;padding:9px 20px;font-size:14px;cursor:pointer;font-weight:bold;transition:all .2s;border:none}
+.btn-primary{background:#1a73e8;color:#fff}.btn-primary:hover{background:#1558b0}
+.btn-outline{background:#fff;color:#1a73e8;border:1.5px solid #1a73e8}.btn-outline:hover{background:#e8f0fe}
+.btn-danger{background:#fff;color:#ea4335;border:1.5px solid #ea4335}.btn-danger:hover{background:#fce8e6}
+.btn-success{background:#34a853;color:#fff}.btn-success:hover{background:#2d7a46}
+.multi-hint{font-size:12px;color:#666;margin-bottom:10px;background:#fff8e1;padding:6px 12px;border-radius:6px;border-left:3px solid #fbbc04}
+.submit-all-btn{background:#34a853;color:#fff;border:none;border-radius:8px;padding:12px 30px;font-size:15px;cursor:pointer;font-weight:bold;margin-top:10px;width:100%}
+.submit-all-btn:hover{background:#2d7a46}
+/* ── RESULTS ── */
+.result-hero{background:linear-gradient(135deg,#1a73e8,#0d47a1);color:#fff;border-radius:14px;padding:36px;text-align:center;margin-bottom:20px;box-shadow:0 4px 16px rgba(26,115,232,.3)}
+.result-hero h2{font-size:26px;margin-bottom:8px}
+.result-hero .pct{font-size:72px;font-weight:900;line-height:1}
+.result-hero .grade{font-size:22px;margin-top:8px;opacity:.9}
+.result-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-bottom:20px}
+.stat-card{background:#fff;border-radius:10px;padding:16px;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.stat-card .num{font-size:32px;font-weight:900}
+.stat-card .lbl{font-size:12px;color:#666;margin-top:4px}
+.stat-card.c-green .num{color:#34a853}
+.stat-card.c-red .num{color:#ea4335}
+.stat-card.c-blue .num{color:#1a73e8}
+.stat-card.c-amber .num{color:#f57f17}
+.result-actions{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.wrong-review{margin-top:10px}
+.wrong-review h3{font-size:17px;font-weight:bold;color:#ea4335;margin-bottom:16px;padding:10px 16px;background:#fce8e6;border-radius:8px;border-left:4px solid #ea4335}
+.review-card{background:#fff;border-radius:10px;padding:20px;margin-bottom:14px;box-shadow:0 1px 4px rgba(0,0,0,.1);border-left:4px solid #ea4335}
+.review-card.correct-card{border-left-color:#34a853}
+.review-q{font-size:14px;font-weight:bold;color:#222;margin-bottom:12px;line-height:1.6}
+.review-opt{font-size:13px;padding:6px 12px;margin:4px 0;border-radius:6px;border:1px solid #e0e0e0}
+.review-opt.your-ans{background:#fce8e6;border-color:#ea4335;color:#c62828}
+.review-opt.correct-ans{background:#e6f4ea;border-color:#34a853;color:#1b5e20}
+.review-opt.both{background:#e8f0fe;border-color:#1a73e8;color:#0d47a1}
+.review-label{font-size:11px;font-weight:bold;margin-left:8px;padding:2px 6px;border-radius:4px}
+.lbl-your{background:#ea4335;color:#fff}
+.lbl-correct{background:#34a853;color:#fff}
+.lbl-both{background:#1a73e8;color:#fff}
+/* ── FREE PRACTICE PAGE ── */
+.fp-header{background:#fff;border-radius:12px;padding:16px 20px;margin-bottom:14px;box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.fp-stats{display:flex;gap:20px;flex-wrap:wrap;align-items:center}
+.fp-stat{font-size:15px}.fp-stat b{font-size:18px}
+.filter-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px;padding-top:12px;border-top:1px solid #eee}
+.filter-row select,.filter-row input{padding:7px 12px;border:1.5px solid #ccc;border-radius:7px;font-size:14px}
+.fp-q-card{background:#fff;border-radius:10px;padding:20px;margin-bottom:14px;box-shadow:0 1px 4px rgba(0,0,0,.1);border-left:4px solid #fbbc04}
+.fp-q-card.c-green{border-left-color:#34a853}
+.fp-q-card.c-red{border-left-color:#ea4335}
+.fp-q-num{font-size:12px;color:#888;margin-bottom:6px}
+.fp-q-text{font-size:15px;font-weight:bold;color:#222;margin-bottom:14px;line-height:1.6}
+.fp-result{margin-top:10px;font-size:13px;font-weight:bold}
+.fp-result.ok{color:#34a853}.fp-result.bad{color:#ea4335}
+.correct-ans-note{font-size:12px;color:#34a853;font-weight:bold;margin-top:6px}
+.check-btn{background:#1a73e8;color:#fff;border:none;border-radius:7px;padding:8px 18px;cursor:pointer;font-size:14px;margin-top:10px}
+.check-btn:hover{background:#1558b0}
+.no-qs{text-align:center;padding:50px;color:#888;font-size:16px}
+.scroll-top-btn{position:fixed;bottom:24px;right:24px;background:#1a73e8;color:#fff;border:none;border-radius:50%;width:44px;height:44px;font-size:20px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.25);display:none;z-index:99}
+</style>
+</head>
+<body>
+
+<div class="tabs">
+  <div class="tab active" onclick="showTab('practice')">🎯 Practice Test</div>
+  <div class="tab" onclick="showTab('free')">📚 Free Practice</div>
+</div>
+
+<!-- ══════════════════════ PRACTICE TEST PAGE ══════════════════════ -->
+<div class="page active" id="page-practice">
+
+  <!-- SETUP SCREEN -->
+  <div id="setup-screen">
+    <div class="setup-card" style="margin-top:20px">
+      <h2>🎯 Practice Test Setup</h2>
+
+      <div class="setup-row">
+        <label>Number of Questions</label>
+        <input type="number" id="num-qs" min="1" max="165" value="20" />
+        <span>out of 165</span>
+      </div>
+      <div class="setup-row">
+        <label>Quick Select</label>
+        <div class="preset-btns">
+          <button class="preset-btn" onclick="setPreset(10)">10</button>
+          <button class="preset-btn sel" onclick="setPreset(20)">20</button>
+          <button class="preset-btn" onclick="setPreset(30)">30</button>
+          <button class="preset-btn" onclick="setPreset(50)">50</button>
+          <button class="preset-btn" onclick="setPreset(75)">75</button>
+          <button class="preset-btn" onclick="setPreset(100)">100</button>
+          <button class="preset-btn" onclick="setPreset(165)">All 165</button>
+        </div>
+      </div>
+      <div class="setup-row">
+        <label>Timer (minutes)</label>
+        <input type="range" id="timer-range" min="0" max="120" value="0" oninput="document.getElementById('timer-val').textContent=this.value==0?'Off':this.value+' min'" />
+        <span id="timer-val">Off</span>
+      </div>
+      <div class="setup-row">
+        <label>Question Order</label>
+        <select id="order-select" style="padding:8px 12px;border:1.5px solid #ccc;border-radius:7px;font-size:14px">
+          <option value="random">Random shuffle</option>
+          <option value="sequential">Sequential (1→165)</option>
+          <option value="wrong">Wrongly answered first</option>
+        </select>
+      </div>
+      <button class="start-btn" onclick="startTest()">▶ Start Test</button>
+    </div>
+  </div>
+
+  <!-- TEST SCREEN -->
+  <div id="test-screen" style="display:none;padding-top:20px">
+    <div class="test-header">
+      <div class="test-meta">Question <b id="cur-q-label">1</b> of <b id="total-q-label">20</b></div>
+      <div class="test-meta">Answered: <b id="ans-count">0</b></div>
+      <div class="test-meta">Correct: <b id="cor-count" style="color:#34a853">0</b> &nbsp; Wrong: <b id="wrg-count" style="color:#ea4335">0</b></div>
+      <div class="timer-box ok" id="timer-disp" style="display:none">⏱ --:--</div>
+      <button class="btn btn-danger" style="margin-left:auto" onclick="confirmSubmitAll()">Submit All</button>
+    </div>
+    <div class="progress-wrap"><div class="progress-bar" id="test-prog" style="width:0%"></div></div>
+    <div class="q-nav" id="q-nav"></div>
+    <div id="test-q-area"></div>
+    <div class="test-actions" style="margin-top:8px">
+      <button class="btn btn-outline" id="prev-btn" onclick="navQ(-1)">← Prev</button>
+      <button class="btn btn-outline" id="next-btn" onclick="navQ(1)">Next →</button>
+      <button class="btn btn-primary" onclick="checkCurrentQ()">Check Answer</button>
+    </div>
+  </div>
+
+  <!-- RESULT SCREEN -->
+  <div id="result-screen" style="display:none;padding-top:20px">
+    <div class="result-hero">
+      <h2>Test Complete! 🎉</h2>
+      <div class="pct" id="res-pct">0%</div>
+      <div class="grade" id="res-grade">—</div>
+    </div>
+    <div class="result-stats">
+      <div class="stat-card c-blue"><div class="num" id="res-total">0</div><div class="lbl">Total Questions</div></div>
+      <div class="stat-card c-green"><div class="num" id="res-correct">0</div><div class="lbl">Correct ✓</div></div>
+      <div class="stat-card c-red"><div class="num" id="res-wrong">0</div><div class="lbl">Wrong ✗</div></div>
+      <div class="stat-card c-amber"><div class="num" id="res-skipped">0</div><div class="lbl">Skipped</div></div>
+    </div>
+    <div class="result-actions">
+      <button class="btn btn-primary" onclick="retakeTest()">🔄 Retake Same Test</button>
+      <button class="btn btn-outline" onclick="newTest()">🆕 New Test</button>
+      <button class="btn btn-danger" onclick="reviewWrong()">📋 Review Wrong Answers</button>
+    </div>
+    <div class="wrong-review" id="wrong-review-section" style="display:none"></div>
+  </div>
+
+</div>
+
+<!-- ══════════════════════ FREE PRACTICE PAGE ══════════════════════ -->
+<div class="page" id="page-free">
+  <div class="fp-header" style="margin-top:20px">
+    <div class="fp-stats">
+      <div class="fp-stat">Total: <b>165</b></div>
+      <div class="fp-stat">Answered: <b id="fp-answered">0</b></div>
+      <div class="fp-stat">Correct: <b id="fp-correct" style="color:#34a853">0</b></div>
+      <div class="fp-stat">Wrong: <b id="fp-wrong" style="color:#ea4335">0</b></div>
+      <div class="fp-stat">Score: <b id="fp-pct" style="color:#1a73e8">—</b></div>
+    </div>
+    <div class="filter-row">
+      <select id="fp-filter" onchange="fpRender()">
+        <option value="all">All Questions</option>
+        <option value="unanswered">Unanswered</option>
+        <option value="correct">Correct</option>
+        <option value="wrong">Wrong</option>
+      </select>
+      <label style="font-size:14px">Jump to Q:</label>
+      <input type="number" id="fp-jump" min="1" max="165" style="width:70px" />
+      <button class="btn btn-outline" onclick="fpJump()">Go</button>
+      <button class="btn btn-danger" onclick="fpReset()" style="margin-left:auto">Reset All</button>
+    </div>
+    <div style="margin-top:10px">
+      <div style="background:#e0e0e0;border-radius:8px;height:8px"><div id="fp-prog" style="background:#1a73e8;border-radius:8px;height:8px;width:0%;transition:width .3s"></div></div>
+    </div>
+  </div>
+  <div id="fp-container"></div>
+</div>
+
+<button class="scroll-top-btn" id="scroll-top-btn" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<script>
+const questions = [
+  {
+    q: "Which one of the following is true for the Application Picker?",
+    type: "single",
+    options: [
+      "All custom application scope and the Global scope appear in the Application Picker",
+      "Only custom applications appear in the Application Picker",
+      "All applications in ServiceNow, including baseline applications like Incident, appear in the Application Picker",
+      "Only downloaded applications appear in the Application Picker"
+    ],
+    answer: [0]
+  },
+  {
+    q: "Which Application Access configuration field(s) are NOT available if the Can read configuration field is NOT selected?",
+    type: "single",
+    options: [
+      "Allow configuration",
+      "Can create, Can update, and Can delete",
+      "Can read does not affect the availability of other Application Access fields",
+      "All access to this table via web services"
+    ],
+    answer: [1]
+  },
+  {
+    q: "Which one of the following is a good practice for adding instructions to a form?",
+    type: "single",
+    options: [
+      "Related links to wiki pages",
+      "A Context Menu UI Action",
+      "Annotations",
+      "A populated read-only field"
+    ],
+    answer: [2]
+  },
+  {
+    q: "Here is the Business Rule script template: This type of JavaScript function is known as: (function executeRule (current, previous */null when async*/) { }) (current, previous);",
+    type: "single",
+    options: [
+      "Scoped",
+      "Constructor",
+      "Self-invoking",
+      "Anonymous"
+    ],
+    answer: [2]
+  },
+  {
+    q: "When debugging Email Notifications, what must you check on a user record? (Choose three.)",
+    type: "multi",
+    options: [
+      "Active must be true",
+      "The user must not be locked out.",
+      "The value in the Notification field must be set to enabled.",
+      "The First name and Last name fields must have values.",
+      "The Email field must have a value."
+    ],
+    answer: [0, 2, 4]
+  },
+  {
+    q: "What are some of the benefits of extending an existing table such as the Task table when creating a new application?\na) You can repurpose existing fields by simply changing the label.\nb) Use existing fields with no modifications.\nc) Existing logic from the parent table will be automatically applied to the new table.\nd) All of the parent table records are copied to the new table",
+    type: "single",
+    options: [
+      "a, b, c, and d",
+      "a and b",
+      "b and c",
+      "a, b, and c"
+    ],
+    answer: [3]
+  },
+  {
+    q: "Which of the following steps can be used to import new data into ServiceNow from a spreadsheet?",
+    type: "single",
+    options: [
+      "Define Data Source, Select Transform Map, Run Transform",
+      "Load Data, Create Transform Map, Run Transform",
+      "Select Import Set, Select Transform Map, Run Transform",
+      "Select Data Source, Schedule Transform"
+    ],
+    answer: [1]
+  },
+  {
+    q: "Which method is used to retrieve Application Property values in a script?",
+    type: "single",
+    options: [
+      "gs.getProperty()",
+      "gs.getAppProperty()",
+      "g_form.getProperty()",
+      "g_form.getAppProperty()"
+    ],
+    answer: [0]
+  },
+  {
+    q: "What is the purpose of the REST endpoints?",
+    type: "single",
+    options: [
+      "Show script usage",
+      "The URL of the data to be retrieved, updated or deleted.",
+      "Reusable in business rules, email notifications and other server side scripts.",
+      "Used to develop, prototype and save outbound REST messages"
+    ],
+    answer: [1]
+  },
+  {
+    q: "When configuring a module, what does the Override application menu roles configuration option do?",
+    type: "single",
+    options: [
+      "Admin is given access to the module even if Access Controls would ordinarily prevent access",
+      "Users with the module role but without access to the application menu access the module",
+      "Self-Service users can access the module even though they do not have roles",
+      "Users with access to the application menu can see the module even if they don't have the module role"
+    ],
+    answer: [1]
+  },
+  {
+    q: "While showing a customer their Incident form, they ask to change the Priority field title to display their internal terminology Value. How would you do that? Choose 2 answers",
+    type: "multi",
+    options: [
+      "Right click on Priority and select Configure Display Settings",
+      "Right click on Priority and select Configure Dictionary",
+      "Right click on Priority and select Configure Column",
+      "Right click on Priority and select Configure Label"
+    ],
+    answer: [1, 3]
+  },
+  {
+    q: "What Module Link type is used to access an Application Properties page?",
+    type: "single",
+    options: [
+      "HTML (from Arguments)",
+      "URL (from Arguments)",
+      "Single Record",
+      "Script (from Arguments)"
+    ],
+    answer: [1]
+  },
+  {
+    q: "If the Create module field is selected when creating a table, what is the new module's default behavior?",
+    type: "single",
+    options: [
+      "Display a list of all records from the table",
+      "Display an empty homepage for the application",
+      "Open a link to a wiki article with instructions on how to customize the behavior of the new module",
+      "Open an empty form so new records can be created"
+    ],
+    answer: [0]
+  },
+  {
+    q: "When configuring an Access Control which has no condition or script, which one of the following statements is NOT true?",
+    type: "single",
+    options: [
+      "table.None will grant access to every record on the table",
+      "table.id will grant access to a specific record on the table",
+      "table.*will grant access to every field in a record",
+      "table.field will grant access to a specific field in a record"
+    ],
+    answer: [1]
+  },
+  {
+    q: "Modules must have a Link type. Which one of the following is a list of Link types?",
+    type: "single",
+    options: [
+      "Assessment, List of Records, Content Page, Roles",
+      "Assessment, List of Records, Separator, Timeline Page",
+      "List of Records, Separator, Catalog Type, Roles",
+      "List of Records, Content Page, Order, URL (from arguments:)"
+    ],
+    answer: [1]
+  },
+  {
+    q: "What are some benefits of developing private, scoped applications? (Choose two.)",
+    type: "multi",
+    options: [
+      "To replicate ServiceNow functions a private scope",
+      "To reduce risk at code collisions",
+      "To enable installation and uninstallation of an application",
+      "To avoid using a code repository like GitHub or GitLab"
+    ],
+    answer: [1, 2]
+  },
+  {
+    q: "When creating new application files in a scoped application, cross scope access is turned on by default in which of the following?",
+    type: "single",
+    options: [
+      "Table",
+      "Workflow",
+      "REST messages",
+      "Script Include"
+    ],
+    answer: [0]
+  },
+  {
+    q: "When a ServiceNow instance requests information from a web service, ServiceNow is the web service:",
+    type: "single",
+    options: [
+      "Publisher",
+      "Specialist",
+      "Provider",
+      "Consumer"
+    ],
+    answer: [3]
+  },
+  {
+    q: "Which of the following is an available feature in Studio? (Choose two.)",
+    type: "multi",
+    options: [
+      "Push to external source control",
+      "Merge branches",
+      "Search code",
+      "Push to update set"
+    ],
+    answer: [0, 2]
+  },
+  {
+    q: "Which of the following methods are useful in Access Control scripts?",
+    type: "single",
+    options: [
+      "g_user.hasRole() and current.isNew()",
+      "gs.hasRole() and current.isNew()",
+      "gs.hasRole() and current.isNewRecord()",
+      "g_user.hasRole() and current.isNewRecord()"
+    ],
+    answer: [2]
+  },
+  {
+    q: "When troubleshooting and debugging notifications, where do you navigate to see if an email was sent in response to an event?",
+    type: "single",
+    options: [
+      "System Logs > Push Notifications",
+      "System Logs > Emails",
+      "System Logs > ICE Logs",
+      "System Logs > Events"
+    ],
+    answer: [1]
+  },
+  {
+    q: "Which of the following is NOT a caller access field option?",
+    type: "single",
+    options: [
+      "None",
+      "Caller tracking",
+      "Caller permission",
+      "Caller restriction"
+    ],
+    answer: [2]
+  },
+  {
+    q: "Which of the following CANNOT be debugged using the Field Watcher?",
+    type: "single",
+    options: [
+      "Business Rules",
+      "Script Includes",
+      "Client Scripts",
+      "Access Controls"
+    ],
+    answer: [1]
+  },
+  {
+    q: "It is best practice to define the business requirements and the process(es) an application will manage as part of the application development plan. What are some of the considerations to document as part of the business process?",
+    type: "single",
+    options: [
+      "Business problem, data input/output, project schedule, and process steps",
+      "Business problem, data input/output, users/stakeholders, and database capacity",
+      "Business problem, users/stakeholders, available licenses, and database capacity",
+      "Business problem, data input/output, users/stakeholders, and process steps"
+    ],
+    answer: [3]
+  },
+  {
+    q: "Access Control debug information identifies whether each element of an Access Control granted or denied access. The elements appear in the debug information in the order of evaluation. In which order are the elements of an Access Control evaluated?",
+    type: "single",
+    options: [
+      "Script, Conditions, Roles",
+      "Conditions, Roles, Script",
+      "Roles, Conditions, Script",
+      "Conditions, Script, Roles"
+    ],
+    answer: [2]
+  },
+  {
+    q: "What syntax is used in a Record Producer script to access values from Record Producer form fields?",
+    type: "single",
+    options: [
+      "producer.field_name",
+      "current.variable_name",
+      "producer.variablename",
+      "current.field_name"
+    ],
+    answer: [2]
+  },
+  {
+    q: "Which of the following are the three main artifacts for designing a database?",
+    type: "single",
+    options: [
+      "Fields, forms, tables",
+      "UI, relationships, Fields",
+      "Tables, columns, relationships"
+    ],
+    answer: [2]
+  },
+  {
+    q: "Which of the following GlideRecord methods run a query against a database table? (Choose three.)",
+    type: "multi",
+    options: [
+      "_get()",
+      "get()",
+      "_query()",
+      "runQuery()",
+      "query()"
+    ],
+    answer: [1, 2, 4]
+  },
+  {
+    q: "Which of the following are features of the ServiceNow integration with a git repository? (choose three)",
+    type: "multi",
+    options: [
+      "Create tags to permanently link to a version of an application",
+      "Commit all local changes for an application to the Git repository",
+      "Pull or commit individual application files",
+      "Import application files from Git repository"
+    ],
+    answer: [0, 1, 3]
+  },
+  {
+    q: "Which of the following are configured in an Email Notification?\na) Who will receive the notification.\nb) What content will be in the notification.\nc) When to send the notification.\nd) How to send the notification.",
+    type: "single",
+    options: [
+      "b, c and d",
+      "a, b, and d",
+      "a, b and c",
+      "a, c and d"
+    ],
+    answer: [2]
+  },
+  {
+    q: "A scoped application containing Flow Designer content dedicated to a particular application is called a(n): or When crafting a scoped application that contains flow actions, what is the application called?",
+    type: "single",
+    options: [
+      "Flow",
+      "Spoke",
+      "Action",
+      "Bundle"
+    ],
+    answer: [1]
+  },
+  {
+    q: "What is a Module?",
+    type: "single",
+    options: [
+      "A group of menus, or pages, providing related information and functionality to endusers",
+      "A way of helping users quickly access information and services by filtering the items in the Application Navigator",
+      "The functionality within an application menu such as opening a page in the content frame or a separate tab or window",
+      "A web-based way of providing software to end-users"
+    ],
+    answer: [2]
+  },
+  {
+    q: "Which of the following methods prints a message on a blue background to the top of the current form by default?",
+    type: "single",
+    options: [
+      "g_form.addInfoMsg()",
+      "g_form.addInfoMessage()",
+      "g_form.showFieldMsg()",
+      "g_form.showFieldMessage()"
+    ],
+    answer: [1]
+  },
+  {
+    q: "Which server-side API debug log method is available for scoped applications?",
+    type: "single",
+    options: [
+      "gs.log()",
+      "gs.info()",
+      "gs.print()",
+      "gs.debuglog()"
+    ],
+    answer: [1]
+  },
+  {
+    q: "If the Create module field is selected when creating a table, what is the new module's default behavior?",
+    type: "single",
+    options: [
+      "Open a link to a wiki article with instructions on how to customize the behavior of the new module",
+      "Open an empty form so new records can be created",
+      "Display a list of all records from the table",
+      "Display an empty homepage for the application"
+    ],
+    answer: [2]
+  },
+  {
+    q: "Which of the following statements does NOT apply when extending an existing table?",
+    type: "single",
+    options: [
+      "You must script and configure all required behaviors",
+      "The new table inherits all of the fields from the parent table",
+      "The new table inherits the functionality built into the parent table",
+      "The parent table's Access Controls are evaluated when determining access to the new table's records and fields"
+    ],
+    answer: [0]
+  },
+  {
+    q: "Which platform feature can be used to determine the relationships between field in an Import Set table to field in an existing ServiceNow table?",
+    type: "single",
+    options: [
+      "Transform Map",
+      "CI Relationship Builder",
+      "Data Sources",
+      "Business Service Management Map"
+    ],
+    answer: [0]
+  },
+  {
+    q: "What is a workflow context?",
+    type: "single",
+    options: [
+      "It is a checked out workflow which is being edited",
+      "It is generated from a workflow version, executes activities, and follows transistions",
+      "The table for which a workflow is defined plus any conditions such as \"Active is true\"",
+      "The business reason or process for which a workflow is designed"
+    ],
+    answer: [1]
+  },
+  {
+    q: "Why would you build a custom app? (Choose two).",
+    type: "multi",
+    options: [
+      "To create a custom integration for a 3rd party system",
+      "To fulfill a specific use case on internal processes",
+      "To replace ServiceNow base tables",
+      "To avoid using a code repository like GitHub or GitLab"
+    ],
+    answer: [0, 1]
+  },
+  {
+    q: "What are three ServiceNow table creation methods? (Choose three.)",
+    type: "multi",
+    options: [
+      "Use the Now Experience Table Creator",
+      "Create a custom table",
+      "Extend a table",
+      "Using Flow Designer",
+      "Upload and turn a spreadsheet into a custom table",
+      "Using legacy Workflows"
+    ],
+    answer: [1, 2, 4]
+  },
+  {
+    q: "What is the Event Registry?",
+    type: "single",
+    options: [
+      "A Workflow which is launched every time an Event is generated; used to debug Events",
+      "A table containing a record for every Event known to the ServiceNow system which allows ServiceNow to react when Events are generated",
+      "The method used in server side scripts to generate Events and pass parameters",
+      "The Event Log which lists all Events that have been generated"
+    ],
+    answer: [1]
+  },
+  {
+    q: "Which objects can you use in a Scheduled Script Execution (Scheduled Job) script?",
+    type: "single",
+    options: [
+      "GlideRecord and current",
+      "GlideUser and GlideRecord",
+      "GlideSystem and GlideRecord",
+      "GlideSystem and current"
+    ],
+    answer: [2]
+  },
+  {
+    q: "Which one of the following database operations cannot be controlled with Application Access?",
+    type: "single",
+    options: [
+      "Delete",
+      "Update",
+      "Query",
+      "Create"
+    ],
+    answer: [2]
+  },
+  {
+    q: "Which one of the following is true for GlideUser (g_user) methods?",
+    type: "single",
+    options: [
+      "Can be used in Client Scripts and UI Policies only",
+      "Can be used in Business Rules, and Scripts Includes",
+      "Can be used in Business Rules only",
+      "Can be used in Client Scripts, UI Policies, and UI Actions"
+    ],
+    answer: [3]
+  },
+  {
+    q: "One of the uses of the ServiceNow REST API Explorer is:",
+    type: "single",
+    options: [
+      "Create sample code for sending REST requests to ServiceNow",
+      "Find resources on the web for learning about REST",
+      "Convert SOAP Message functions to REST methods",
+      "Practice using REST to interact with public data providers"
+    ],
+    answer: [0]
+  },
+  {
+    q: "Which one of the following is NOT a UI Action type?",
+    type: "single",
+    options: [
+      "Form choice",
+      "List banner button",
+      "Form button",
+      "List choice"
+    ],
+    answer: [0]
+  },
+  {
+    q: "In an Email Notification, which one of the following is NOT true for the Weight field?",
+    type: "single",
+    options: [
+      "A Weight value of zero means the Notification is always sent when the Notification's When to send criteria is met",
+      "Only Notifications with the highest weight for the same record and recipients are sent",
+      "A Weight value of zero means that no email should be sent",
+      "The Weight value defaults to zero"
+    ],
+    answer: [2]
+  },
+  {
+    q: "When creating a table in a privately-scoped application, which four Access Controls are created for the table?",
+    type: "single",
+    options: [
+      "Insert, Delete, Query, Write",
+      "Create, Delete, Read, Update",
+      "Insert, Delete, Query, Update",
+      "Create, Delete, Read, Write"
+    ],
+    answer: [3]
+  },
+  {
+    q: "When configuring a REST Message, the Endpoint is:",
+    type: "single",
+    options: [
+      "The commands to the REST script to stop execution",
+      "The URI of the data to be accessed, queried, or modified",
+      "Information about the format of the returned data",
+      "The response from the provider indicating there is no data to send back"
+    ],
+    answer: [1]
+  },
+  {
+    q: "Which one of the following is NOT a purpose of application scoping?",
+    type: "single",
+    options: [
+      "Provide a relationship between application artifacts",
+      "Provide a way of tracking the user who developed an application",
+      "Provide a namespace (prefix and scope name) to prevent cross application name collisions",
+      "Provide controls for how scripts from another scope can alter tables in a scoped application"
+    ],
+    answer: [1]
+  },
+  {
+    q: "What is the GlideForm Client-side scripting object?",
+    type: "single",
+    options: [
+      "gs.form",
+      "gs_form",
+      "sn.form",
+      "g_form"
+    ],
+    answer: [3]
+  },
+  {
+    q: "which of the following is not a way to install an application on SNOW instance?",
+    type: "single",
+    options: [
+      "download and install a 3rd party application from the SNOW store.",
+      "Download and install an application from SNOW share web site",
+      "Install an application from application repository.",
+      "select the copy button on the application record"
+    ],
+    answer: [3]
+  },
+  {
+    q: "Which of the following can be an external data source for a ServiceNow application?",
+    type: "single",
+    options: [
+      "Microsoft Excel File",
+      "All of the above",
+      "CSV file",
+      "Data provided by a public web service using SOAP or REST"
+    ],
+    answer: [1]
+  },
+  {
+    q: "Which of the following is true about script Include?(choose two)",
+    type: "multi",
+    options: [
+      "Only one function can be stored in a classless script include",
+      "A class-less script is callable from client side",
+      "Most are called from client scripts",
+      "A centralized location for reusable functions"
+    ],
+    answer: [0, 3]
+  },
+  {
+    q: "What are the ways to designate data tables when Guided Application Creator (GAC)? Choose 3 answers",
+    type: "multi",
+    options: [
+      "Upload an existing word processing document.",
+      "Use an existing table on the platform",
+      "Create a new table on the platform",
+      "Upload an existing PDF",
+      "Use a freeform database",
+      "Upload an existing spreadsheet"
+    ],
+    answer: [1, 2, 5]
+  },
+  {
+    q: "What are Application Files in a ServiceNow application?",
+    type: "single",
+    options: [
+      "XML exports of an application's Update Set",
+      "CSV files containing data imported into an application",
+      "An XML export of an application's table records",
+      "ServiceNow artifacts comprising an application"
+    ],
+    answer: [3]
+  },
+  {
+    q: "What information does Debug Business Rules(details) show that debug Business rules does not?",
+    type: "single",
+    options: [
+      "The time at which the business rule executed including milliseconds",
+      "Old and New values for field values changed by business rules",
+      "Debugging information for lists as well as forms",
+      "The must of the business rule evaluation"
+    ],
+    answer: [1]
+  },
+  {
+    q: "Application developers configure ServiceNow using industry standard JavaScript to",
+    type: "single",
+    options: [
+      "Configure the outgoing email display name",
+      "Enable the right-click to edit the context menus on applications in the navigator",
+      "Customize the organization's company logo and banner text",
+      "Extend and add functionality"
+    ],
+    answer: [3]
+  },
+  {
+    q: "Server-side scripts manage what?",
+    type: "single",
+    options: [
+      "Database and backend",
+      "User access",
+      "Playbook access",
+      "Forms and Fields"
+    ],
+    answer: [0]
+  },
+  {
+    q: "The Task table is an example of which of the following? (Choose two.)",
+    type: "multi",
+    options: [
+      "Base class",
+      "Child class",
+      "Parent class",
+      "Legacy class"
+    ],
+    answer: [0, 2]
+  },
+  {
+    q: "Which of the following statements is true about Guided Application Creator?",
+    type: "single",
+    options: [
+      "A scoped application user role is automatically created",
+      "Default access controls are automatically created",
+      "The global scope option is turned on by default",
+      "The welcome screen appears every time a new application is created"
+    ],
+    answer: [1]
+  },
+  {
+    q: "Flow Designer supports variable data types to store record data and complex data. Which of the following are supported variable data types? (Choose four)",
+    type: "multi",
+    options: [
+      "Array.Boolean data type",
+      "Array.Reference data type",
+      "Choice data type",
+      "Freedom data type",
+      "Integer data type",
+      "Label data type",
+      "String"
+    ],
+    answer: [0, 2, 4, 6]
+  },
+  {
+    q: "Which one of the following is NOT a method used for logging messages in a server-side script for a privately-scoped application?",
+    type: "single",
+    options: [
+      "gs.warn()",
+      "gs.debug()",
+      "gs.log()",
+      "gs.error()"
+    ],
+    answer: [2]
+  },
+  {
+    q: "Which one of the following client-side scripts apply to Record Producers?",
+    type: "single",
+    options: [
+      "Catalog Client Scripts and Catalog UI Policies",
+      "Client Scripts and UI Policies",
+      "UI Scripts and UI Actions",
+      "UI Scripts and Record Producer Scripts"
+    ],
+    answer: [0]
+  },
+  {
+    q: "Which actions can a Business Rule take without scripting?",
+    type: "single",
+    options: [
+      "Set field values and add message",
+      "Set field values and query the database",
+      "Set field values and generate an event",
+      "Set field values and write to the system log"
+    ],
+    answer: [0]
+  },
+  {
+    q: "How can an application link to a repository behind a firewall?",
+    type: "single",
+    options: [
+      "Link an application to source control with multi-factor authentication",
+      "Link an application to source control through an access token.",
+      "This option is not supported.",
+      "Link an application to source control through a MID Server."
+    ],
+    answer: [3]
+  },
+  {
+    q: "Tables that extend a table do what?",
+    type: "single",
+    options: [
+      "Automatically update the application scope",
+      "Sometimes inherit the parent's fields",
+      "Inherit the parent's fields",
+      "Do not inherit the parent's fields"
+    ],
+    answer: [2]
+  },
+  {
+    q: "Which class is NOT part of the Client side scoped APIs?",
+    type: "single",
+    options: [
+      "GlideRecord",
+      "GlideForm",
+      "GlideAjax",
+      "GlideDialogWindow"
+    ],
+    answer: [0]
+  },
+  {
+    q: "How many Application Menus can an application have? [General ebook question not CAD]",
+    type: "single",
+    options: [
+      "Only one per application",
+      "Maximum of five per application",
+      "Unlimited, depending on requirements",
+      "One per role assigned"
+    ],
+    answer: [2]
+  },
+  {
+    q: "Which method call returns true only if the currently logged in user has the catalog_admin role and in no other case?",
+    type: "single",
+    options: [
+      "g_user.hasRoleOnly('catalog_admin')",
+      "g_user.hasRole('catalog_admin')",
+      "g_user.hasRoleExactly('catalog_admin')",
+      "g_user.hasRoleFromList('catalog_admin')"
+    ],
+    answer: [2]
+  },
+  {
+    q: "Identify the incorrect statement about Delegated Development in ServiceNow.",
+    type: "single",
+    options: [
+      "Administrators can grant the developer access to security records.",
+      "Administrators can grant the developer access to script fields.",
+      "Administrators can specify which application file types the developer can access.",
+      "Administrators can grant non-admin users the ability to develop global applications."
+    ],
+    answer: [3]
+  },
+  {
+    q: "Which of the following objects does a Display Business Rule NOT have access to?",
+    type: "single",
+    options: [
+      "Current",
+      "Previous",
+      "GlideSystem",
+      "g_scratchpad"
+    ],
+    answer: [1]
+  },
+  {
+    q: "What plugin enables the Guided Application Creator?",
+    type: "single",
+    options: [
+      "com.snc.apps_creator_template",
+      "com.glide.service_creator",
+      "com.glide.snc.apps_creator",
+      "com.glide.sn-guided-app-creator"
+    ],
+    answer: [3]
+  },
+  {
+    q: "Which one of the following is NOT an example of when an application might use a Scheduled Script Execution (Scheduled Job)?",
+    type: "single",
+    options: [
+      "The application needs to send weekly email reminders to requestors for all records on a table",
+      "The application needs to query the database every day to look for unassigned records",
+      "The application needs to run a clean up script on the last day of every month",
+      "The application needs to run a client-side script at the same time every day"
+    ],
+    answer: [3]
+  },
+  {
+    q: "Identify the Correct statement about Delegated Development in ServiceNow",
+    type: "multi",
+    options: [
+      "Administrators can specify which application file types the developer can access",
+      "Administrators can grant non-admin users the ability to develop global applications",
+      "Administrators can grant the developer access to script fields",
+      "Administrators can grant the developer access to security records."
+    ],
+    answer: [0, 2, 3]
+  },
+  {
+    q: "Identify the ways an application can respond to an Event generated by the gs.eventQueue() method: (Choose two.)",
+    type: "multi",
+    options: [
+      "Scheduled Script Execution (Scheduled Job)",
+      "Script Action",
+      "Email Notification",
+      "Client Script",
+      "UI Policy"
+    ],
+    answer: [1, 2]
+  },
+  {
+    q: "What records are used to track cross-scope applications or scripts that request access to an application, application resource, or event?",
+    type: "single",
+    options: [
+      "Restricted caller access records",
+      "Cross-scope access records",
+      "Access control level records",
+      "Caller tracking records"
+    ],
+    answer: [0]
+  },
+  {
+    q: "What are some of the benefits of extending an existing table such as the Task table when creating a new application? Which are TRUE? (Choose three).",
+    type: "multi",
+    options: [
+      "Existing logic from the parent table will be automatically applied to the new table.",
+      "Use existing fields with no modifications.",
+      "All of the parent table records are copied to the new table",
+      "You can repurpose existing fields by simply changing the label."
+    ],
+    answer: [0, 1, 3]
+  },
+  {
+    q: "What is the best UX format to use for lists and forms?",
+    type: "single",
+    options: [
+      "Forms",
+      "Standard",
+      "Lists",
+      "Classic"
+    ],
+    answer: [3]
+  },
+  {
+    q: "How must Application Access be configured to prevent all other private application scopes from creating configuration records on an application's data tables?",
+    type: "single",
+    options: [
+      "You must create Access Controls to prevent all other application scopes from creating configuration records on an application's data tables rather than using Application Access",
+      "Set the Accessible from field value to All application scopes and de-select the Can create option",
+      "Set the Accessible from field value to This application scope only and de-select the Allow access to this table via web services option",
+      "Set the Accessible from field value to This application scope only"
+    ],
+    answer: [3]
+  },
+  {
+    q: "Which one of the following is true for a Script Include with a Protection Policy value of Protected?",
+    type: "single",
+    options: [
+      "Any user with the protected_edit role can see and edit the Script Include",
+      "The Protection policy option can only be enabled by a user with the admin role",
+      "The Protection Policy is applied only if the glide.app.apply_protection system property value is true",
+      "The Protection Policy is applied only if the application is downloaded from the ServiceNow App Store"
+    ],
+    answer: [3]
+  },
+  {
+    q: "In a Business Rule, which one of the following returns true if the currently logged in user has the admin role?",
+    type: "single",
+    options: [
+      "g_form.hasRoleExactly('admin')",
+      "gs.hasRole('admin')",
+      "g_form.hasRole('admin')",
+      "gs.hasRoleExactly('admin')"
+    ],
+    answer: [1]
+  },
+  {
+    q: "In a privately-scoped application, which methods are used for logging messages in server-side scripts? Choose 2",
+    type: "multi",
+    options: [
+      "gs.log()",
+      "gs.error()",
+      "gs.warn()",
+      "gs.debug()",
+      "gs.logError()"
+    ],
+    answer: [1, 3]
+  },
+  {
+    q: "When designing and creating a form what do you create to organize fields on a form?",
+    type: "single",
+    options: [
+      "Related lists",
+      "Sections",
+      "Tabs",
+      "Buttons"
+    ],
+    answer: [1]
+  },
+  {
+    q: "When evaluating Access Controls, ServiceNow searches and evaluates:",
+    type: "single",
+    options: [
+      "Only for matches on the current table",
+      "Only for matches on the current field",
+      "From the most specific match to the most generic match",
+      "From the most generic match to the most specific match"
+    ],
+    answer: [2]
+  },
+  {
+    q: "When writing a Client Script to provide feedback targeted at a specific field, which method should be used?",
+    type: "single",
+    options: [
+      "g_form.addInfoMessage()",
+      "g_form.addFieldMsg()",
+      "g_form.showInfoMessage()",
+      "g_form.showFieldMsg()"
+    ],
+    answer: [3]
+  },
+  {
+    q: "In servicenow studio once an application is linked to source control if default branch is set. What is the default value of it?",
+    type: "single",
+    options: [
+      "sn_instance/<instance_name>",
+      "sn_instance/master",
+      "Master",
+      "<instance-name>"
+    ],
+    answer: [0]
+  },
+  {
+    q: "Which one of the following objects CANNOT be used in a Script Action script?",
+    type: "single",
+    options: [
+      "previous",
+      "glideRecord",
+      "event",
+      "current"
+    ],
+    answer: [0]
+  },
+  {
+    q: "When creating new application files in a scoped application, cross scope access is turned on by default in which of the following?",
+    type: "single",
+    options: [
+      "REST messages",
+      "Workflow",
+      "Script Include",
+      "Table"
+    ],
+    answer: [3]
+  },
+  {
+    q: "What are web services?",
+    type: "single",
+    options: [
+      "Methods used to allow applications to connect to other software applications over a network",
+      "Methods used to create and maintain UI Pages",
+      "Methods used to discover a wide variety of systems and applications",
+      "They provide a customer-facing view of available service and product offerings",
+      "provided by departments within the organization"
+    ],
+    answer: [0]
+  },
+  {
+    q: "What field type would you select if you want to query records from another table on a form?",
+    type: "single",
+    options: [
+      "Use the Date field type.",
+      "Use the String field type.",
+      "Use the Phone Number field type.",
+      "Use the Reference field type."
+    ],
+    answer: [3]
+  },
+  {
+    q: "If a knowledge base has no access details specified, what users are able to read articles in that knowledge base?",
+    type: "single",
+    options: [
+      "No users",
+      "itil users",
+      "Any active user",
+      "Users with kb_user role",
+      "Any user with an article's permalink"
+    ],
+    answer: [2]
+  },
+  {
+    q: "Which one of the following is true for the Application Picker and Application Scope?",
+    type: "single",
+    options: [
+      "Selecting Global in the Application Picker sets the Application Scope to Incident",
+      "Selecting an application from the Application Picker does not set the Application scope",
+      "Global is a reserved application which does not appear in the Application Picker",
+      "Selecting an application from the Application Picker sets the Application Scope"
+    ],
+    answer: [3]
+  },
+  {
+    q: "Select the method used for retrieving user's sysID",
+    type: "single",
+    options: [
+      "gr.getUserID()",
+      "gs.getUserSysID()",
+      "gs.getUserID()",
+      "gs.getID()"
+    ],
+    answer: [2]
+  },
+  {
+    q: "Why create Applications in ServiceNow?\na) To replace outdated, inadequate, custom business applications and processes\nb) To extend service delivery and management to all enterprise departments\nc) To allow users full access to all ServiceNow tables, records, and fields\nd) To extend the value of ServiceNow",
+    type: "single",
+    options: [
+      "a, b, c, and d",
+      "a, b, and d",
+      "b, c, and d",
+      "a, b, and c"
+    ],
+    answer: [1]
+  },
+  {
+    q: "Assume a table called table exists and contains 3 fields: field1, field2, field3. Examine the Access Control list for table: Which field or fields can a user with the itil role read? A. All fields except field3 B. field1, field2, and field3 C. field1 and field3 D. field3 only\n[table.None read Access Control for users with the admin and itil roles]\n[table.* read Access Control for users with the admin role]\n[table.field3 read Access Control for users with the itil role]",
+    type: "single",
+    options: [
+      "field3 only",
+      "field1, field2, and field3",
+      "field1 and field3",
+      "All fields except field3"
+    ],
+    answer: [0]
+  },
+  {
+    q: "Using Custom UI test step in Automated Test Framework, which of the following is NOT a testable page component?",
+    type: "single",
+    options: [
+      "UI controls",
+      "UI pages",
+      "Buttons",
+      "Form field Value"
+    ],
+    answer: [3]
+  },
+  {
+    q: "Which objects are used as part of the client-side scripting API? (Choose two.)",
+    type: "multi",
+    options: [
+      "g_form",
+      "g_user",
+      "workflow.scratchpad",
+      "current and previous",
+      "gs"
+    ],
+    answer: [0, 1]
+  },
+  {
+    q: "Which ATF Test step allows you to create a user with speeded roles and groups for the test?",
+    type: "single",
+    options: [
+      "Impersonation",
+      "Create a group",
+      "Create a user",
+      "Create a role"
+    ],
+    answer: [2]
+  },
+  {
+    q: "Which one of the following is the baseline behavior of a table in a privately scoped application?",
+    type: "single",
+    options: [
+      "The table and its data are not accessible using web services",
+      "All application scopes can read from the table",
+      "Any Business Rule can read, write, delete, and update from the table",
+      "Only artifacts in the table's application can read from the table"
+    ],
+    answer: [1]
+  },
+  {
+    q: "Identify the script that always execute on server side (choose three)",
+    type: "multi",
+    options: [
+      "Client Scripts",
+      "Scheduled jobs",
+      "Script actions",
+      "Business Rule",
+      "UI Actions",
+      "UI Policies"
+    ],
+    answer: [1, 2, 3]
+  },
+  {
+    q: "Which of the following is NOT a trigger type in Flow Designer?",
+    type: "single",
+    options: [
+      "Record",
+      "Application",
+      "Outbound Email",
+      "Schedule"
+    ],
+    answer: [2]
+  },
+  {
+    q: "As an IT employee what interface would you use, if you wanted to browse internal IT documentation, like troubleshooting scripts and FAQs?",
+    type: "single",
+    options: [
+      "SharePoml",
+      "Knowledge",
+      "Knowledge NoW",
+      "ServiceNow Wiki",
+      "Stack Overflow"
+    ],
+    answer: [1]
+  },
+  {
+    q: "What is the ServiceNow store?",
+    type: "single",
+    options: [
+      "Downloadable content ServiceNow script archive",
+      "Alternate name for the ServiceNow Developer Share site",
+      "The source for ServiceNow Community created developer content",
+      "Marketplace for free and paid certified ServiceNow applications and integrations."
+    ],
+    answer: [3]
+  },
+  {
+    q: "Which one of the following is NOT required to link a ServiceNow application to a Git repository?",
+    type: "single",
+    options: [
+      "Application name",
+      "URL",
+      "User name",
+      "Password"
+    ],
+    answer: [0]
+  },
+  {
+    q: "Which one of the following is NOT a debugging strategy for client-side scripts?",
+    type: "single",
+    options: [
+      "jslog()",
+      "g_form.addInfoMessage()",
+      "Field Watcher",
+      "gs.log()"
+    ],
+    answer: [3]
+  },
+  {
+    q: "Which server-side object provides methods for working with dates when writing a script in a privately scoped application?",
+    type: "single",
+    options: [
+      "GlideDateTime",
+      "GlideRecord",
+      "GlideSystem",
+      "current"
+    ],
+    answer: [0]
+  },
+  {
+    q: "Which one of the following is part of the client-side scripting API?",
+    type: "single",
+    options: [
+      "workflow.scratchpad",
+      "GlideSystem object (gs)",
+      "current and previous objects",
+      "GlideUser object (g_user)"
+    ],
+    answer: [3]
+  },
+  {
+    q: "How many applications menus can an application have?",
+    type: "single",
+    options: [
+      "2, one for an application's user modules and one for an application's administrator modules",
+      "3, one for an application's user modules, one for an application's administrator modules, and one for the ServiceNow administrator's modules",
+      "1, which is used for all application modules",
+      "As many as the application design requires"
+    ],
+    answer: [3]
+  },
+  {
+    q: "When configuring the content of an Email Notification, which syntax should be used to reference the properties of an event triggering the Notification?",
+    type: "single",
+    options: [
+      "${current.<property name>}",
+      "${event.<property name>}",
+      "${gs.<property name>}",
+      "${<property name>.getDisplayValue()}"
+    ],
+    answer: [1]
+  },
+  {
+    q: "Which of the following methods is NOT part of the ServiceNow REST API?",
+    type: "single",
+    options: [
+      "DELETE",
+      "COPY",
+      "GET",
+      "POST"
+    ],
+    answer: [1]
+  },
+  {
+    q: "Which one of the following is true?",
+    type: "single",
+    options: [
+      "A UI Policy's Scripts execute before the UI Policy's Actions",
+      "A UI Policy's Actions and Scripts execute at the same time",
+      "A UI Policy's Actions execute before the UI Policy's Scripts",
+      "The execution order for a UI Policy's Scripts and Actions is determined at runtime"
+    ],
+    answer: [2]
+  },
+  {
+    q: "Which are reasons an application could be developed on the ServiceNow platform? (Choose three)",
+    type: "multi",
+    options: [
+      "It needs workflow to manage processes.",
+      "It uses forms extensively to interact with data",
+      "It requires low-level programming libraries.",
+      "It requires reporting capabilities.",
+      "It uses multimedia features."
+    ],
+    answer: [0, 1, 3]
+  },
+  {
+    q: "When working in the Form Designer, configuring the label of a field in a child table changes the label on which table(s)?",
+    type: "single",
+    options: [
+      "base table",
+      "all tables",
+      "parent table",
+      "child table"
+    ],
+    answer: [3]
+  },
+  {
+    q: "The source control operation used to store local changes on an instance for later application is called a(n).",
+    type: "single",
+    options: [
+      "Update set",
+      "Tag",
+      "Branch",
+      "Stash"
+    ],
+    answer: [3]
+  },
+  {
+    q: "Which one of the following is NOT true for Modules?",
+    type: "single",
+    options: [
+      "Modules open content pages",
+      "Every Module must be associated with a table",
+      "Every Module must be part of an Application Menu",
+      "Access to Modules is controlled with roles"
+    ],
+    answer: [1]
+  },
+  {
+    q: "There is a basic strategy when creating a Utils Script Include. Identify the step that does not belong.",
+    type: "single",
+    options: [
+      "Script the function(s)",
+      "Identify the table",
+      "Create a prototype object from the new class",
+      "Create a class"
+    ],
+    answer: [1]
+  },
+  {
+    q: "Which one of the following is true for this script fragment? g_user.hasRole('x_my_app_user');",
+    type: "single",
+    options: [
+      "The method returns false only if the currently logged in user has the x_my_app_user role",
+      "The method returns true if the currently logged in user has the x_my_app_user role or the admin role",
+      "The method returns true only if the currently logged in user has the x_my_app_user role",
+      "There is no g_user.hasRole() method"
+    ],
+    answer: [1]
+  },
+  {
+    q: "When creating an application through the Guided Application Creator, which of the following is NOT an option for creating a table?",
+    type: "single",
+    options: [
+      "Extend a table",
+      "Create table from template",
+      "Create table from scratch",
+      "Upload spreadsheet"
+    ],
+    answer: [1]
+  },
+  {
+    q: "What intuitive development interface guides users through the initial application development process?",
+    type: "single",
+    options: [
+      "Guided Tour Designer",
+      "Flow Designer",
+      "Guided Application Creator",
+      "ServiceNow Studio"
+    ],
+    answer: [2]
+  },
+  {
+    q: "Which Report Type(s) can be created by right-clicking on a column header in a table's list?",
+    type: "single",
+    options: [
+      "Bar Chart and Pie Chart",
+      "Bar Chart, Pie Chart, and Histogram",
+      "Bar Chart",
+      "Bar Chart, Pie Chart, Histogram, and Line"
+    ],
+    answer: [0]
+  },
+  {
+    q: "Is it possible to change an application's scope?",
+    type: "single",
+    options: [
+      "No, it's not possible",
+      "Yes, it's possible",
+      "Yes, but only from private scope to global scope",
+      "Yes, but only from global scope to private scope"
+    ],
+    answer: [0]
+  },
+  {
+    q: "Which of the following statements is true for the Form Designer?\na) To add a field to the form layout, drag the field from the Fields tab to the desired destination on the form.\nb) To create a new field on a form's table, drag the appropriate data type from the Field Types tab to the form and then configure the new field.\nc) To remove a field from the form layout, hover over the field to enable the Action buttons, and select the Delete (X) button.\nd) To add a section to the form layout, drag it from the Field Types tab to the desired destination on the form.",
+    type: "single",
+    options: [
+      "a, b, and d",
+      "b, c , and d",
+      "a, b, and c",
+      "a , b , c and d"
+    ],
+    answer: [2]
+  },
+  {
+    q: "From the list below, identify one reason an application might NOT be a good fit with ServiceNow. The application:",
+    type: "single",
+    options: [
+      "Uses forms extensively to interact with data",
+      "Requires \"as-is\" use of low-level programming libraries",
+      "Requires reporting capabilities",
+      "Needs workflow to manage processes"
+    ],
+    answer: [1]
+  },
+  {
+    q: "Which one of the following is NOT part of the Form Designer?",
+    type: "single",
+    options: [
+      "Page header",
+      "Schema map",
+      "Field navigator",
+      "Form layout"
+    ],
+    answer: [1]
+  },
+  {
+    q: "What is required to link a ServiceNow application to a Git repository? (Choose three.)",
+    type: "multi",
+    options: [
+      "Password",
+      "User name",
+      "URI",
+      "ACL",
+      "Application name",
+      "URL"
+    ],
+    answer: [0, 1, 5]
+  },
+  {
+    q: "Which one of the following is true regarding Application Scope?",
+    type: "single",
+    options: [
+      "All applications are automatically part of the Global scope",
+      "Applications downloaded from 3 party ServiceNow application developers cannot have naming conflicts",
+      "Any developer can edit any application",
+      "Developers can choose the prefix for a scope's namespace"
+    ],
+    answer: [1]
+  },
+  {
+    q: "Assume a table called table exists and contains 3 fields: field1, field2, field3. Examine the Access Control list for table: Which field or fields can a user with the itil role read?\n[table.None read Access Control for users with the admin and itil roles]\n[table.field3 read Access Control for users with the admin role]",
+    type: "single",
+    options: [
+      "all fields except field 3",
+      "field 3 only",
+      "all fields",
+      "field 1 and field 3"
+    ],
+    answer: [0]
+  },
+  {
+    q: "A customer requests the following data quality measures be added: 1. Incident numbers should be read-only on all lists and forms, for all users. 2. Short Description field should be mandatory, on all records, ac",
+    type: "single",
+    options: [
+      "Field Criteria Policy",
+      "Data Policy",
+      "Data Quality Policy",
+      "Dictionary Design Policy"
+    ],
+    answer: [1]
+  },
+  {
+    q: "Which of the following is NOT a Flow Designer feature?",
+    type: "single",
+    options: [
+      "Run a flow from a Catalog item",
+      "Test a flow using the \"Run as\" feature",
+      "Add stages to a flow",
+      "Call a flow from another flow or subflow"
+    ],
+    answer: [1]
+  },
+  {
+    q: "How does ServiceNow match inbound email to existing records?",
+    type: "single",
+    options: [
+      "Watermark",
+      "sys_id",
+      "Subject line",
+      "Record link"
+    ],
+    answer: [0]
+  },
+  {
+    q: "Which of the following are true for reports in ServiceNow? (Choose three.)",
+    type: "multi",
+    options: [
+      "Any user can see any report shared with them",
+      "All users can generate reports on any table",
+      "Can be a graphical representation of data",
+      "Can be run on demand by authorized users",
+      "Can be scheduled to be run and distributed by email"
+    ],
+    answer: [2, 3, 4]
+  },
+  {
+    q: "What is the purpose of the Application Picker?",
+    type: "single",
+    options: [
+      "Select an application as a favorite in the Application Navigator",
+      "Choose an application to download and install",
+      "Select an application to run",
+      "Choose an application to edit and set the Application Scope"
+    ],
+    answer: [3]
+  },
+  {
+    q: "Which of the following statements DOES apply when extending an existing table? (Choose three)",
+    type: "multi",
+    options: [
+      "Extending a table duplicates all records from the parent into the child table.",
+      "The new table inherits the functionality built into the parent table",
+      "Business Rules must be recreated manually on the child table.",
+      "Notifications are inherited by default when a table is extended.",
+      "The parent table's Access Controls are evaluated when determining access to the new table's records and fields",
+      "The new table inherits all of the fields from the parent table",
+      "Only one level of table extension is allowed in ServiceNow."
+    ],
+    answer: [1, 4, 5]
+  },
+  {
+    q: "Which of the following is NOT supported by Flow Designer?",
+    type: "single",
+    options: [
+      "Run a flow from a MetricBase Trigger",
+      "Call a subflow from a flow",
+      "Test a flow with rollback",
+      "Use Delegated Developer"
+    ],
+    answer: [2]
+  },
+  {
+    q: "If Create Module is selected when creating a table, default behavior is:",
+    type: "single",
+    options: [
+      "Show empty homepage",
+      "Open wiki article",
+      "Open empty form",
+      "List all records from table"
+    ],
+    answer: [3]
+  },
+  {
+    q: "Which one of the following is true for a table with the \"Allow configuration\" Application Access option selected?",
+    type: "single",
+    options: [
+      "Any user with the application's user role can modify the application's scripts",
+      "Out of scope applications can add new tables to the scoped application",
+      "Only the in scope application's scripts can create Business Rules for the table",
+      "Out of scope applications can create Business Rules for the table"
+    ],
+    answer: [3]
+  },
+  {
+    q: "Which roles grant access to source control repository operations such as importing applications from source control, or linking an application to source control? (Choose two.)",
+    type: "multi",
+    options: [
+      "source_control_admin",
+      "admin",
+      "git_admin",
+      "source_control"
+    ],
+    answer: [1, 3]
+  },
+  {
+    q: "Which of the following statements must evaluate to true for a user to pass an Access Control? (Choose three.)",
+    type: "multi",
+    options: [
+      "The user has one of the roles specified in the Required roles related list.",
+      "Conditions configured in the Access Control must evaluate to true.",
+      "Scripts configured in the Access Control must evaluate to true.",
+      "Other matching Access Controls for the records evaluate to true",
+      "The user must be granted access through a business rule."
+    ],
+    answer: [0, 1, 2]
+  },
+  {
+    q: "Identify characteristic(s) of a Record Producer. (Choose three.)",
+    type: "multi",
+    options: [
+      "Each field prompts the user with a question rather than a field label.",
+      "Graphics can be included on the user interface",
+      "They must be scripted.",
+      "All records created using this strategy are inserted into the Requested Item (sc_req_item) table",
+      "You can script behaviors of fields in the user interface."
+    ],
+    answer: [0, 1, 4]
+  },
+  {
+    q: "When selecting a data type for a field that will be displayed on a form, which of the following statements is NOT correct?",
+    type: "single",
+    options: [
+      "Use the Choice data type to limit options in a field",
+      "Use the Date data type to enter the date and time of day",
+      "Use the Phone Number data type to automate phone number data validation",
+      "Use the String data type tor a free-form text field"
+    ],
+    answer: [1]
+  },
+  {
+    q: "Application developers can specify which ServiceNow page a user sees after submitting a new record using the Record Producer UI. How is the page specified?",
+    type: "single",
+    options: [
+      "Create an application property to store the URL",
+      "Configure the page in the Module that opens the Record Producer UI",
+      "Write an after Business Rule script for the Record Producer's table: window.redirect = \"<URL>\";",
+      "Write a script in the Record Producer's Script field: producer.redirect = \"<URL>\";"
+    ],
+    answer: [3]
+  },
+  {
+    q: "What is the purpose of the coalesce field when importing data?",
+    type: "single",
+    options: [
+      "If a match is not found, the existing record is updated",
+      "To determine if a record matches an existing record or is a new record",
+      "When a match is found, a new record is inserted",
+      "To identify and merge duplicate records"
+    ],
+    answer: [1]
+  },
+  {
+    q: "Which objects can be used in Inbound Action scripts",
+    type: "single",
+    options: [
+      "current and event",
+      "current and previous",
+      "current and producer",
+      "current and email"
+    ],
+    answer: [3]
+  },
+  {
+    q: "Which source control operation is available from BOTH Studio and the Git Repository?",
+    type: "single",
+    options: [
+      "Apply Remote Changes",
+      "Create Branch",
+      "Stash Local Changes",
+      "Edit Repository Configurations"
+    ],
+    answer: [1]
+  },
+  {
+    q: "You are developing the MyApp application that has the table. Table A When the MyApp application is inserted on an instance, you want Table A's records to be installed as part of the application. When will Table A's records be installed?",
+    type: "single",
+    options: [
+      "Table A will be deleted from database view",
+      "Table A will not installed",
+      "Table A is active and extends the task table",
+      "Table A will not extend"
+    ],
+    answer: [2]
+  },
+  {
+    q: "Which one of the following is NOT a debugging strategy for client side scripts?",
+    type: "single",
+    options: [
+      "gs.log()",
+      "Field Watcher",
+      "g_form.addInfoMessage()"
+    ],
+    answer: [0]
+  },
+  {
+    q: "What are the benefits of storing the majority of an Application's server side script logic in a Script Include?\na. This makes execution faster.\nb. Only run when called from a script.\nc. The script logic can be hidden when the Application is installed from the ServiceNow Store.\nd. For some changes to application logic there is only one place to make edits.",
+    type: "single",
+    options: [
+      "a,b and d",
+      "a,b and c",
+      "a,b,c and d",
+      "b,c and d"
+    ],
+    answer: [3]
+  },
+  {
+    q: "For Application Access there is a configuration option called Allow access to this table via web services. Which one of the following statements is true when this option is selected?",
+    type: "single",
+    options: [
+      "This option restricts access only to SOAP web services but does not apply to REST",
+      "This option restricts the ability to delete records via web services but records can always be read",
+      "Even when not selected, users with the correct permissions can use web services to access the table's records",
+      "The user performing the query via web services must have the correct permissions to access the table's records"
+    ],
+    answer: [3]
+  },
+  {
+    q: "Which of the following is true about g_scratchpad? (Choose two.)",
+    type: "multi",
+    options: [
+      "Has default properties passed by client-side scripts",
+      "Used to push information from the server to the client",
+      "Does not exist on the mobile platform",
+      "Has constructors and methods"
+    ],
+    answer: [1, 2]
+  },
+  {
+    q: "Which of the following statements is NOT true for the Form Designer?",
+    type: "single",
+    options: [
+      "To remove a field from the form layout, hover over the field to enable the Action buttons, and select the Delete (X) button.",
+      "To add a section to the form layout, drag it from the Field Types tab to the desired destination on the form",
+      "To create a new field on a form's table, drag the appropriate data type from the Field Types tab to the form and then configure the new field.",
+      "To add a field to the form layout, drag the field from the Fields tab to the desired destination on the form."
+    ],
+    answer: [1]
+  },
+  {
+    q: "Which one of the following is the fastest way to create and configure a Record Producer?",
+    type: "single",
+    options: [
+      "Open the table's form, right-click on the form header, and select the Create Record Producer menu item",
+      "Create a Catalog Category, open the category, and select the Add New Record Producer button",
+      "Use the Record Producer module then add and configure all variables manually",
+      "Open the table in the Table records and select the Add to Service Catalog Related Link"
+    ],
+    answer: [3]
+  },
+  {
+    q: "Which of the following statements is true for the Form Designer? (Choose three)",
+    type: "multi",
+    options: [
+      "To remove a field from the form layout, hover over the field to enable the Action buttons, and select the Delete (X) button.",
+      "To create a new field on a form's table, drag the appropriate data type from the Field Types tab to the form and then configure the new field.",
+      "To add a field to the form layout, drag the field from the Fields tab to the desired destination on the form.",
+      "To add a section to the form layout, drag it from the Field Types tab to the desired destination on the form"
+    ],
+    answer: [0, 1, 2]
+  },
+  {
+    q: "To see what scripts, reports, and other application artifacts will be in a published application:",
+    type: "single",
+    options: [
+      "Examine the Application Files Related List in the application to be published",
+      "Open the list of Update Sets for the instance",
+      "Open the artifact records individually to verify the value in the Application field",
+      "Enter the name of the Application in the Global search field"
+    ],
+    answer: [0]
+  },
+  {
+    q: "Which of the following features are available to Global applications? (Choose two.)",
+    type: "multi",
+    options: [
+      "Source Control",
+      "Flow Designer",
+      "Automated Test Framework",
+      "Delegated Development"
+    ],
+    answer: [1, 2]
+  },
+  {
+    q: "When creating an application through the Guided Application Creator, which of the following is a user experience option?",
+    type: "single",
+    options: [
+      "Self-service",
+      "Portal",
+      "Mobile",
+      "Workspace"
+    ],
+    answer: [2]
+  },
+  {
+    q: "What does g_user.hasRole ('x_Myapp_scope') return?",
+    type: "single",
+    options: [
+      "Error will be generated",
+      "Returns true if the user has x_Myapp_scope or if the user has admin rule",
+      "Returns false if the user has x_Myapp_scope",
+      "Returns warning message at the top of the form"
+    ],
+    answer: [1]
+  },
+  {
+    q: "Can inherited fields be deleted from a table?",
+    type: "single",
+    options: [
+      "Yes, but only if they are text fields",
+      "No, inherited fields cannot be deleted from a child table",
+      "Yes, but only if there has never been any saved field data",
+      "Yes, select the red X in the left-most column in the table definition"
+    ],
+    answer: [1]
+  },
+  {
+    q: "If you create a SOAP Message what syntax indicates a variable to pass when the function is called?",
+    type: "single",
+    options: [
+      "${variable_name}",
+      "current.variable_name",
+      "< variable_name >",
+      "< variable_name >.do?WSDL"
+    ],
+    answer: [0]
+  },
+  {
+    q: "Which of the following is true about deleting fields from a table?",
+    type: "single",
+    options: [
+      "Table records are deleted when a field is deleted",
+      "User-defined non-inherited fields can be deleted",
+      "Any field on a table can be deleted",
+      "Inherited fields can be deleted"
+    ],
+    answer: [1]
+  },
+  {
+    q: "When creating application tables, a user role is automatically added to the table record. Which other role does an application typically have?",
+    type: "single",
+    options: [
+      "Application Admin",
+      "Application Manager",
+      "Application Fulfiller",
+      "Application Super User"
+    ],
+    answer: [0]
+  },
+  {
+    q: "Once an application is ready to share, which of the following methods of publishing are supported by ServiceNow? (Choose three.)",
+    type: "multi",
+    options: [
+      "Publish to an Update Set",
+      "Publish to a spreadsheet",
+      "Publish to the ServiceNow Store",
+      "Publish to an application repository",
+      "Publish to a local drive",
+      "Publish to a local USB device"
+    ],
+    answer: [0, 2, 3]
+  },
+  {
+    q: "You are developing the MyApp application that has a table, Table A. When the MyApp application is installed on an instance, you want Table A's records to be installed as part of the application. Table A's records will be installed when:",
+    type: "single",
+    options: [
+      "Table A is active and extends the Task table",
+      "Table A's records are added to the application record using the Create Application Files context menu item",
+      "Table A has an automatic number counter for new records",
+      "Table A is not included in the System Clone > Exclude Tables list"
+    ],
+    answer: [1]
+  },
+  {
+    q: "When an application is created using Guided Application Creator (GAC), what features does the application have?",
+    type: "single",
+    options: [
+      "None of the listed option",
+      "It provides visual interpretation",
+      "access controls are created",
+      "It displays data in the form of an expandable list"
+    ],
+    answer: [2]
+  }
+];
+</script>
+
+<script>
+/* ═══════════════════ STATE ═══════════════════ */
+let testIndices = [];
+let testAnswers = {};   // idx -> []
+let testSubmitted = {}; // idx -> bool
+let curQPos = 0;
+let timerInterval = null;
+let timerSeconds = 0;
+let testDone = false;
+
+let fpAnswers = new Array(questions.length).fill(null).map(()=>[]);
+let fpSubmitted = new Array(questions.length).fill(false);
+
+/* ═══════════════════ HELPERS ═══════════════════ */
+function shuffle(arr){ let a=[...arr]; for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+function isCorrect(qIdx, ans){
+  const ca = questions[qIdx].answer.slice().sort().join(',');
+  const ua = ans.slice().sort().join(',');
+  return ca === ua;
+}
+
+function grade(pct){
+  if(pct>=90) return '🏆 Excellent! Pass';
+  if(pct>=80) return '🎉 Great! Pass';
+  if(pct>=70) return '👍 Good! Pass';
+  if(pct>=60) return '⚠️ Borderline';
+  return '❌ Needs More Study';
+}
+
+/* ═══════════════════ TABS ═══════════════════ */
+function showTab(name){
+  document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',['practice','free'][i]===name));
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  if(name==='free') fpRender();
+}
+
+/* ════════════════ PRACTICE TEST SETUP ════════════════ */
+function setPreset(n){
+  document.getElementById('num-qs').value = n;
+  document.querySelectorAll('.preset-btn').forEach(b=>b.classList.toggle('sel', parseInt(b.textContent)===n || (n===165 && b.textContent==='All 165')));
+}
+
+function startTest(){
+  const n = Math.min(Math.max(1, parseInt(document.getElementById('num-qs').value)||20), 165);
+  const order = document.getElementById('order-select').value;
+  const timerMin = parseInt(document.getElementById('timer-range').value)||0;
+
+  let pool = Array.from({length:questions.length},(_,i)=>i);
+  if(order==='wrong'){
+    pool.sort((a,b)=>{
+      const aw = fpSubmitted[a] && !isCorrect(a,fpAnswers[a]);
+      const bw = fpSubmitted[b] && !isCorrect(b,fpAnswers[b]);
+      return (bw?1:0)-(aw?1:0);
+    });
+  } else if(order==='random'){
+    pool = shuffle(pool);
+  }
+  testIndices = pool.slice(0, n);
+  testAnswers = {};
+  testSubmitted = {};
+  testIndices.forEach(i=>{ testAnswers[i]=[]; testSubmitted[i]=false; });
+  curQPos = 0;
+  testDone = false;
+
+  document.getElementById('setup-screen').style.display='none';
+  document.getElementById('result-screen').style.display='none';
+  document.getElementById('test-screen').style.display='block';
+  document.getElementById('total-q-label').textContent = n;
+
+  if(timerMin > 0){
+    timerSeconds = timerMin * 60;
+    const td = document.getElementById('timer-disp');
+    td.style.display='block';
+    updateTimerDisplay();
+    timerInterval = setInterval(()=>{
+      timerSeconds--;
+      updateTimerDisplay();
+      if(timerSeconds<=0){ clearInterval(timerInterval); submitAll(true); }
+    },1000);
+  } else {
+    document.getElementById('timer-disp').style.display='none';
+  }
+
+  buildQNav();
+  renderTestQ();
+  updateTestStats();
+}
+
+function updateTimerDisplay(){
+  const m = Math.floor(timerSeconds/60), s = timerSeconds%60;
+  const td = document.getElementById('timer-disp');
+  td.textContent = '⏱ '+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+  td.className = 'timer-box ' + (timerSeconds>60?'ok': timerSeconds>30?'warn':'');
+}
+
+function buildQNav(){
+  const nav = document.getElementById('q-nav');
+  nav.innerHTML = '';
+  testIndices.forEach((qIdx,pos)=>{
+    const d = document.createElement('div');
+    d.className='q-dot'+(pos===curQPos?' current':'');
+    d.id='qdot-'+pos;
+    d.textContent = pos+1;
+    d.onclick = ()=>{ curQPos=pos; renderTestQ(); updateQNav(); };
+    nav.appendChild(d);
+  });
+}
+
+function updateQNav(){
+  document.getElementById('cur-q-label').textContent = curQPos+1;
+  testIndices.forEach((qIdx,pos)=>{
+    const d = document.getElementById('qdot-'+pos);
+    if(!d) return;
+    let cls = 'q-dot';
+    if(testSubmitted[qIdx]){ cls += isCorrect(qIdx,testAnswers[qIdx])?' correct-dot':' wrong-dot'; }
+    else if(testAnswers[qIdx].length>0){ cls+=' answered'; }
+    if(pos===curQPos) cls+=' current';
+    d.className=cls;
+  });
+}
+
+function renderTestQ(){
+  const qIdx = testIndices[curQPos];
+  const q = questions[qIdx];
+  const area = document.getElementById('test-q-area');
+  const locked = testSubmitted[qIdx];
+
+  let html = '<div class="test-q-card">';
+  html += '<div class="q-label">Question '+(curQPos+1)+' of '+testIndices.length+(q.type==='multi'?' &nbsp;[Multiple Select]':'')+'</div>';
+  html += '<div class="q-text">'+q.q.replace(/\n/g,'<br>')+'</div>';
+  if(q.type==='multi' && !locked) html+='<div class="multi-hint">Select all that apply, then click Check Answer.</div>';
+
+  q.options.forEach((opt,j)=>{
+    const chosen = testAnswers[qIdx].includes(j);
+    let cls='opt';
+    if(locked){
+      cls+=' locked';
+      if(q.answer.includes(j) && chosen) cls+=' correct';
+      else if(!q.answer.includes(j) && chosen) cls+=' wrong';
+      else if(q.answer.includes(j) && !chosen) cls+=' show-ans';
+    } else if(chosen){ cls+=' chosen'; }
+    const inputType = q.type==='multi'?'checkbox':'radio';
+    html += '<div class="'+cls+'" '+(locked?'':'onclick="testSelectOpt('+qIdx+','+j+')"')+' id="opt-'+qIdx+'-'+j+'">';
+    html += '<input type="'+inputType+'" '+(chosen?'checked':'')+(locked?'disabled':'')+' onchange="testSelectOpt('+qIdx+','+j+')" />';
+    html += '<label>'+opt+'</label></div>';
+  });
+
+  if(locked){
+    const ok=isCorrect(qIdx,testAnswers[qIdx]);
+    html += '<div class="fp-result '+(ok?'ok':'bad')+'" style="margin-top:12px">';
+    html += ok ? '✓ Correct!' : '✗ Incorrect';
+    if(!ok){
+      const ans = q.answer.map(a=>q.options[a]).join(' | ');
+      html += '<div class="correct-ans-note">Correct: '+ans+'</div>';
+    }
+    html += '</div>';
+  }
+  html+='</div>';
+  area.innerHTML=html;
+
+  document.getElementById('prev-btn').disabled = curQPos===0;
+  document.getElementById('next-btn').disabled = curQPos===testIndices.length-1;
+}
+
+function testSelectOpt(qIdx,j){
+  if(testSubmitted[qIdx]) return;
+  const q=questions[qIdx];
+  if(q.type==='single'){ testAnswers[qIdx]=[j]; }
+  else {
+    const pos=testAnswers[qIdx].indexOf(j);
+    if(pos===-1) testAnswers[qIdx].push(j);
+    else testAnswers[qIdx].splice(pos,1);
+  }
+  renderTestQ();
+  updateQNav();
+  updateTestStats();
+}
+
+function navQ(dir){
+  curQPos = Math.max(0,Math.min(testIndices.length-1, curQPos+dir));
+  renderTestQ(); updateQNav();
+}
+
+function checkCurrentQ(){
+  const qIdx=testIndices[curQPos];
+  if(testSubmitted[qIdx]){ alert('Already checked!'); return; }
+  if(testAnswers[qIdx].length===0){ alert('Please select an answer first.'); return; }
+  testSubmitted[qIdx]=true;
+  renderTestQ(); updateQNav(); updateTestStats();
+  if(curQPos < testIndices.length-1) setTimeout(()=>{ curQPos++; renderTestQ(); updateQNav(); },600);
+}
+
+function updateTestStats(){
+  let ans=0,cor=0,wrg=0;
+  testIndices.forEach(i=>{
+    if(testSubmitted[i]){ ans++; isCorrect(i,testAnswers[i])?cor++:wrg++; }
+    else if(testAnswers[i].length>0) ans++;
+  });
+  document.getElementById('ans-count').textContent=ans;
+  document.getElementById('cor-count').textContent=cor;
+  document.getElementById('wrg-count').textContent=wrg;
+  const pct=(ans/testIndices.length*100).toFixed(0);
+  document.getElementById('test-prog').style.width=pct+'%';
+}
+
+function confirmSubmitAll(){
+  const unanswered = testIndices.filter(i=>!testSubmitted[i] && testAnswers[i].length===0).length;
+  const msg = unanswered>0
+    ? unanswered+' question(s) not answered. Submit anyway?'
+    : 'Submit and finish the test?';
+  if(confirm(msg)) submitAll(false);
+}
+
+function submitAll(timeUp){
+  clearInterval(timerInterval);
+  testDone=true;
+  testIndices.forEach(i=>{
+    if(!testSubmitted[i] && testAnswers[i].length>0) testSubmitted[i]=true;
+  });
+  showResults(timeUp);
+}
+
+function showResults(timeUp){
+  document.getElementById('test-screen').style.display='none';
+  document.getElementById('result-screen').style.display='block';
+  document.getElementById('wrong-review-section').style.display='none';
+
+  let correct=0,wrong=0,skipped=0;
+  testIndices.forEach(i=>{
+    if(testSubmitted[i]){ isCorrect(i,testAnswers[i])?correct++:wrong++; }
+    else skipped++;
+  });
+  const total=testIndices.length;
+  const pct=total>0?Math.round(correct/total*100):0;
+
+  document.getElementById('res-pct').textContent=pct+'%';
+  document.getElementById('res-grade').textContent=grade(pct)+(timeUp?' (Time Up!)':'');
+  document.getElementById('res-total').textContent=total;
+  document.getElementById('res-correct').textContent=correct;
+  document.getElementById('res-wrong').textContent=wrong;
+  document.getElementById('res-skipped').textContent=skipped;
+
+  const hero=document.querySelector('.result-hero');
+  if(pct>=70) hero.style.background='linear-gradient(135deg,#34a853,#1b5e20)';
+  else if(pct>=60) hero.style.background='linear-gradient(135deg,#f57f17,#e65100)';
+  else hero.style.background='linear-gradient(135deg,#ea4335,#b71c1c)';
+}
+
+function reviewWrong(){
+  const sec = document.getElementById('wrong-review-section');
+  sec.style.display='block';
+  sec.innerHTML='';
+
+  const wrongs = testIndices.filter(i=>testSubmitted[i] && !isCorrect(i,testAnswers[i]));
+  const skipped = testIndices.filter(i=>!testSubmitted[i]);
+
+  if(wrongs.length===0 && skipped.length===0){
+    sec.innerHTML='<div style="text-align:center;padding:30px;color:#34a853;font-size:16px">🎉 No wrong answers to review!</div>';
+    return;
+  }
+
+  sec.innerHTML='<div class="wrong-review"><h3>📋 Wrong Answers Review ('+wrongs.length+' wrong'+( skipped.length?' + '+skipped.length+' skipped':'')+') </h3></div>';
+
+  wrongs.forEach((qIdx,n)=>{
+    const q=questions[qIdx];
+    let html='<div class="review-card"><div class="review-q">'+('Q'+(testIndices.indexOf(qIdx)+1)+'. ')+q.q.replace(/\n/g,'<br>')+'</div>';
+    q.options.forEach((opt,j)=>{
+      const ua=testAnswers[qIdx].includes(j);
+      const ca=q.answer.includes(j);
+      let cls='review-opt', lbl='';
+      if(ua&&ca){ cls+=' both'; lbl='<span class="review-label lbl-both">Your Answer ✓</span>'; }
+      else if(ua&&!ca){ cls+=' your-ans'; lbl='<span class="review-label lbl-your">Your Answer ✗</span>'; }
+      else if(!ua&&ca){ cls+=' correct-ans'; lbl='<span class="review-label lbl-correct">Correct Answer</span>'; }
+      html+='<div class="'+cls+'">'+opt+lbl+'</div>';
+    });
+    html+='</div>';
+    sec.innerHTML+=html;
+  });
+
+  if(skipped.length>0){
+    sec.innerHTML+='<div class="wrong-review"><h3 style="color:#f57f17;background:#fff8e1;border-left-color:#f57f17">⏭ Skipped Questions ('+skipped.length+')</h3></div>';
+    skipped.forEach(qIdx=>{
+      const q=questions[qIdx];
+      let html='<div class="review-card" style="border-left-color:#f57f17"><div class="review-q">Q'+(testIndices.indexOf(qIdx)+1)+'. '+q.q.replace(/\n/g,'<br>')+'</div>';
+      q.options.forEach((opt,j)=>{ const ca=q.answer.includes(j); html+='<div class="review-opt'+(ca?' correct-ans':'')+'">'+opt+(ca?'<span class="review-label lbl-correct">Correct Answer</span>':'')+'</div>'; });
+      html+='</div>';
+      sec.innerHTML+=html;
+    });
+  }
+  sec.scrollIntoView({behavior:'smooth'});
+}
+
+function retakeTest(){
+  clearInterval(timerInterval);
+  testAnswers={};testSubmitted={};
+  testIndices.forEach(i=>{testAnswers[i]=[];testSubmitted[i]=false;});
+  curQPos=0;testDone=false;
+  document.getElementById('result-screen').style.display='none';
+  document.getElementById('test-screen').style.display='block';
+  const timerMin=parseInt(document.getElementById('timer-range').value)||0;
+  if(timerMin>0){
+    timerSeconds=timerMin*60;
+    document.getElementById('timer-disp').style.display='block';
+    updateTimerDisplay();
+    timerInterval=setInterval(()=>{ timerSeconds--; updateTimerDisplay(); if(timerSeconds<=0){clearInterval(timerInterval);submitAll(true);}},1000);
+  }
+  buildQNav(); renderTestQ(); updateTestStats();
+}
+
+function newTest(){
+  clearInterval(timerInterval);
+  document.getElementById('test-screen').style.display='none';
+  document.getElementById('result-screen').style.display='none';
+  document.getElementById('setup-screen').style.display='block';
+}
+
+/* ════════════════ FREE PRACTICE ════════════════ */
+function fpRender(){
+  const filter=document.getElementById('fp-filter').value;
+  const container=document.getElementById('fp-container');
+  container.innerHTML='';
+  let shown=0;
+  questions.forEach((_,i)=>{
+    const st=fpStatus(i);
+    if(filter==='all'||
+       (filter==='unanswered'&&!fpSubmitted[i])||
+       (filter==='correct'&&fpSubmitted[i]&&st==='correct')||
+       (filter==='wrong'&&fpSubmitted[i]&&st==='wrong')){
+      container.appendChild(buildFpCard(i));
+      shown++;
+    }
+  });
+  if(shown===0) container.innerHTML='<div class="no-qs">No questions match this filter.</div>';
+  fpUpdateStats();
+}
+
+function fpStatus(i){
+  if(!fpSubmitted[i]) return 'unanswered';
+  return isCorrect(i,fpAnswers[i])?'correct':'wrong';
+}
+
+function buildFpCard(i){
+  const q=questions[i];
+  const locked=fpSubmitted[i];
+  const st=fpStatus(i);
+  const card=document.createElement('div');
+  card.className='fp-q-card'+(locked?(st==='correct'?' c-green':' c-red'):'');
+  card.id='fpq-'+i;
+  let html='<div class="fp-q-num">Q'+(i+1)+' of 165'+(q.type==='multi'?' [Multiple Select]':'')+'</div>';
+  html+='<div class="fp-q-text">'+q.q.replace(/\n/g,'<br>')+'</div>';
+  if(q.type==='multi'&&!locked) html+='<div class="multi-hint">Select all that apply.</div>';
+  q.options.forEach((opt,j)=>{
+    const chosen=fpAnswers[i].includes(j);
+    let cls='opt';
+    if(locked){
+      cls+=' locked';
+      if(q.answer.includes(j)&&chosen) cls+=' correct';
+      else if(!q.answer.includes(j)&&chosen) cls+=' wrong';
+      else if(q.answer.includes(j)&&!chosen) cls+=' show-ans';
+    } else if(chosen) cls+=' chosen';
+    const it=q.type==='multi'?'checkbox':'radio';
+    html+='<div class="'+cls+'" '+(locked?'':'onclick="fpSelectOpt('+i+','+j+')"')+' id="fpopt-'+i+'-'+j+'">';
+    html+='<input type="'+it+'" '+(chosen?'checked':'')+(locked?'disabled':'')+' onchange="fpSelectOpt('+i+','+j+')" />';
+    html+='<label>'+opt+'</label></div>';
+  });
+  if(!locked){
+    html+='<button class="check-btn" onclick="fpCheck('+i+')">Check Answer</button>';
+  } else {
+    const ok=st==='correct';
+    html+='<div class="fp-result '+(ok?'ok':'bad')+'">'+(ok?'✓ Correct!':'✗ Incorrect');
+    if(!ok){ const ans=q.answer.map(a=>q.options[a]).join(' | '); html+='<div class="correct-ans-note">Correct: '+ans+'</div>'; }
+    html+='</div>';
+  }
+  card.innerHTML=html;
+  return card;
+}
+
+function fpSelectOpt(i,j){
+  if(fpSubmitted[i]) return;
+  const q=questions[i];
+  if(q.type==='single'){ fpAnswers[i]=[j]; }
+  else { const p=fpAnswers[i].indexOf(j); if(p===-1) fpAnswers[i].push(j); else fpAnswers[i].splice(p,1); }
+  const card=document.getElementById('fpq-'+i);
+  if(card){ const nc=buildFpCard(i); card.replaceWith(nc); }
+}
+
+function fpCheck(i){
+  if(fpAnswers[i].length===0){ alert('Please select an answer first.'); return; }
+  fpSubmitted[i]=true;
+  const card=document.getElementById('fpq-'+i);
+  if(card){ const nc=buildFpCard(i); card.replaceWith(nc); }
+  fpUpdateStats();
+}
+
+function fpUpdateStats(){
+  let ans=0,cor=0,wrg=0;
+  fpSubmitted.forEach((s,i)=>{ if(s){ ans++; isCorrect(i,fpAnswers[i])?cor++:wrg++; }});
+  document.getElementById('fp-answered').textContent=ans;
+  document.getElementById('fp-correct').textContent=cor;
+  document.getElementById('fp-wrong').textContent=wrg;
+  document.getElementById('fp-pct').textContent=ans>0?Math.round(cor/ans*100)+'%':'—';
+  document.getElementById('fp-prog').style.width=(ans/questions.length*100).toFixed(1)+'%';
+}
+
+function fpJump(){
+  const n=parseInt(document.getElementById('fp-jump').value);
+  if(isNaN(n)||n<1||n>165){ alert('Enter 1–165'); return; }
+  document.getElementById('fp-filter').value='all';
+  fpRender();
+  setTimeout(()=>{ const el=document.getElementById('fpq-'+(n-1)); if(el) el.scrollIntoView({behavior:'smooth',block:'start'}); },100);
+}
+
+function fpReset(){
+  if(!confirm('Reset all free practice answers?')) return;
+  fpAnswers=new Array(questions.length).fill(null).map(()=>[]);
+  fpSubmitted=new Array(questions.length).fill(false);
+  fpRender();
+}
+
+/* scroll to top button */
+window.onscroll=()=>{ document.getElementById('scroll-top-btn').style.display=window.scrollY>400?'block':'none'; };
+</script>
+</body>
+</html>
